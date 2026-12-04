@@ -21,8 +21,6 @@
 .duck-painter{right:10px;bottom:-36px;width:250px;transform:rotate(12deg);transform-origin:center}
 
 @media(min-width:1600px){.side-ducks{display:block}}
-<<<<<<< HEAD
-=======
 
 .cloud-card{display:flex;flex-direction:column;gap:12px;background:#fff;border:1px solid var(--border);border-radius:8px;padding:18px 24px;margin:12px 0}
 .cloud-title{display:flex;align-items:center;gap:12px;color:var(--purple)}.cloud-title div{display:flex;flex-direction:column;color:#3c4043}.cloud-title small{color:var(--muted);font-size:12px}
@@ -30,4 +28,3 @@
 .delete-form{display:flex;flex-direction:column;gap:12px;font-size:14px}.delete-form label{display:flex;flex-direction:column;gap:6px}
 .delete-form input[type=password]{border:0;border-bottom:1px solid #b7b7b7;padding:8px 0;outline:none;background:transparent;max-width:320px}.delete-form input[type=password]:focus{border-bottom:2px solid var(--danger)}
 .delete-form .check{flex-direction:row;align-items:flex-start;gap:8px;color:var(--muted);font-size:13px}.primary.danger{background:var(--danger);align-self:flex-start}.primary.danger:hover{background:#b3261e}
->>>>>>> master

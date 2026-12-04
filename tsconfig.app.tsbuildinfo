@@ -1,5 +1,9 @@
 <<<<<<< HEAD
+<<<<<<< HEAD
 {"root":["./src/app.tsx","./src/api.ts","./src/main.tsx","./src/types.ts","./src/vite-env.d.ts","./src/components/admingate.tsx","./src/components/attendance.tsx","./src/components/register.tsx","./src/components/scanner.tsx"],"version":"5.7.3"}
+=======
+{"root":["./src/App.tsx","./src/main.tsx","./src/store.ts","./src/supabase.ts","./src/types.ts","./src/vite-env.d.ts","./src/components/Attendance.tsx","./src/components/Register.tsx","./src/components/Scanner.tsx"],"version":"5.7.3"}
+>>>>>>> master
 =======
 {"root":["./src/App.tsx","./src/main.tsx","./src/store.ts","./src/supabase.ts","./src/types.ts","./src/vite-env.d.ts","./src/components/Attendance.tsx","./src/components/Register.tsx","./src/components/Scanner.tsx"],"version":"5.7.3"}
 >>>>>>> master

@@ -38,12 +38,8 @@ export function todayString() {
 export function loadAttendance(): AttendanceRow[] {
   try { return JSON.parse(localStorage.getItem(KEY) || '[]') as AttendanceRow[] } catch { return [] }
 }
-<<<<<<< HEAD
-function save(rows: AttendanceRow[]) { localStorage.setItem(KEY, JSON.stringify(rows)) }
-=======
 export function saveAttendance(rows: AttendanceRow[]) { localStorage.setItem(KEY, JSON.stringify(rows)) }
 const save = saveAttendance
->>>>>>> master
 
 export function recordScan(token: string): { student: Student; duplicate: boolean; message: string } {
   const student = decodeStudent(token)
