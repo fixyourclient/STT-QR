@@ -16,10 +16,7 @@
     "@capacitor/core": "^7.4.3",
     "@capacitor/keyboard": "^7.0.3",
     "@capacitor/status-bar": "^7.0.3",
-<<<<<<< HEAD
-=======
     "@supabase/supabase-js": "^2.120.0",
->>>>>>> master
     "html5-qrcode": "^2.3.8",
     "lucide-react": "^0.468.0",
     "qrcode": "^1.5.4",
@@ -36,8 +33,4 @@
     "typescript": "~5.7.2",
     "vite": "^6.0.5"
   }
-<<<<<<< HEAD
 }
-=======
-}
->>>>>>> master
