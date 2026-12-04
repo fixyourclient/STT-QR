@@ -27,6 +27,29 @@ ADMIN_PASSWORD=246810
 
 Hãy thay mã ví dụ này trước khi triển khai. Để mở thanh quản trị, nhập mã số vào ô **Họ và tên** của biểu mẫu. Khi mã đúng, thanh điều hướng camera và dữ liệu sẽ xuất hiện. Mật mã được kiểm tra tại server; camera, danh sách, thống kê và tải CSV đều không thể truy cập nếu thiếu hoặc nhập sai mã.
 
+<<<<<<< HEAD
+=======
+## Đồng bộ với Supabase
+
+Dữ liệu điểm danh vẫn lưu trên máy (localStorage) để quét được cả khi mất mạng; Supabase dùng để đồng bộ giữa các thiết bị.
+
+1. Tạo project tại supabase.com.
+2. Mở `supabase/schema.sql`, đổi `DOI-MAT-KHAU-XOA` thành **mật khẩu xóa dữ liệu** của bạn (khác mật mã quản trị), rồi dán vào **SQL Editor** và chạy. Muốn đổi mật khẩu sau này: sửa chuỗi đó và chạy lại phần cuối file.
+3. Lấy **Project URL** và **anon public key** ở Project Settings → API, điền vào `.env`:
+
+```env
+VITE_SUPABASE_URL=https://xxxx.supabase.co
+VITE_SUPABASE_ANON_KEY=eyJ...
+```
+
+4. Chạy lại `npm run dev` (hoặc build lại).
+
+Cách hoạt động:
+- Sau mỗi lần quét thành công, ứng dụng tự đồng bộ nền. Trang **Câu trả lời** có nút **Đồng bộ ngay** (đẩy bản ghi chỉ có trên máy, tải về bản ghi chỉ có trên Supabase). Mỗi người chỉ có một lượt/ngày.
+- **Xóa dữ liệu trên Supabase** yêu cầu mật khẩu xóa. Mật khẩu được kiểm tra bên trong database (hàm `clear_attendance`, lưu dạng băm bcrypt); khóa anon không có quyền xóa/sửa trực tiếp bảng.
+- Lưu ý: khóa anon nằm trong mã web nên ai có khóa vẫn có thể đọc/thêm bản ghi. Mật mã quản trị của app chỉ là lớp chặn giao diện. Nếu cần bảo mật dữ liệu đọc, hãy chuyển sang Supabase Auth.
+
+>>>>>>> master
 ## Tạo ứng dụng Android
 
 Android app cần gọi được đến server API qua HTTPS. Đặt URL public vào `.env`:
