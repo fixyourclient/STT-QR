@@ -1,8 +1,20 @@
 {
   "name": "qr-attendance",
-  "private": true,
   "version": "1.0.0",
+  "private": true,
+  "description": "Ứng dụng gồm website đăng ký, mã QR cá nhân, màn hình quét camera và dữ liệu CSV lưu điểm danh. Cùng một giao diện có thể chạy trên web hoặc được đóng gói thành ứng dụng Android bằng Capacitor.",
+  "homepage": "https://github.com/fixyourclient/STT-QR#readme",
+  "bugs": {
+    "url": "https://github.com/fixyourclient/STT-QR/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fixyourclient/STT-QR.git"
+  },
+  "license": "ISC",
+  "author": "",
   "type": "module",
+  "main": "index.js",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
