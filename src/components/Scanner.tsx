@@ -1,26 +1,34 @@
 import { useEffect, useRef, useState } from 'react'
-import { Html5Qrcode } from 'html5-qrcode'
+import jsQR from 'jsqr'
 import { Camera, CheckCircle2, Keyboard, RotateCcw, TriangleAlert, XCircle } from 'lucide-react'
 import { recordScan } from '../store'
 import { supabaseConfigured, syncAttendance } from '../supabase'
 import type { Student } from '../types'
 
 type ScanResult = { message: string; student?: Student; duplicate?: boolean }
+type Detector = { detect: (src: CanvasImageSource) => Promise<{ rawValue: string }[]> }
 
 export default function Scanner({ onScanned }: { onScanned: () => void }) {
-  const scanner = useRef<Html5Qrcode | null>(null)
+  const video = useRef<HTMLVideoElement | null>(null)
+  const stream = useRef<MediaStream | null>(null)
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const detector = useRef<Detector | null>(null)
+  const canvas = useRef<HTMLCanvasElement | null>(null)
   const busy = useRef(false)
+  const lastBad = useRef({ text: '', at: 0 })
   const [active, setActive] = useState(false)
   const [manual, setManual] = useState('')
   const [result, setResult] = useState<ScanResult | null>(null)
   const [error, setError] = useState('')
 
   const stop = async () => {
-    if (scanner.current?.isScanning) await scanner.current.stop().catch(() => {})
-    scanner.current?.clear(); scanner.current = null; setActive(false)
+    if (timer.current) clearTimeout(timer.current); timer.current = null
+    stream.current?.getTracks().forEach(t => t.stop()); stream.current = null
+    if (video.current) video.current.srcObject = null
+    setActive(false)
   }
 
-  useEffect(() => () => { if (scanner.current?.isScanning) scanner.current.stop().catch(() => {}) }, [])
+  useEffect(() => () => { if (timer.current) clearTimeout(timer.current); stream.current?.getTracks().forEach(t => t.stop()) }, [])
 
   const submitToken = async (token: string) => {
     if (busy.current) return
@@ -34,13 +42,51 @@ export default function Scanner({ onScanned }: { onScanned: () => void }) {
     } finally { busy.current = false }
   }
 
+  // Đọc TOÀN BỘ khung hình camera: BarcodeDetector gốc nếu có, không thì jsQR.
+  const decodeFrame = async (v: HTMLVideoElement): Promise<string | null> => {
+    if (detector.current) {
+      try { const found = await detector.current.detect(v); if (found.length) return found[0].rawValue } catch { detector.current = null }
+      if (detector.current) return null
+    }
+    const scale = Math.min(1, 1000 / v.videoWidth)
+    const w = Math.round(v.videoWidth * scale), h = Math.round(v.videoHeight * scale)
+    const c = (canvas.current ??= document.createElement('canvas'))
+    c.width = w; c.height = h
+    const ctx = c.getContext('2d', { willReadFrequently: true })!
+    ctx.drawImage(v, 0, 0, w, h)
+    return jsQR(ctx.getImageData(0, 0, w, h).data, w, h, { inversionAttempts: 'attemptBoth' })?.data ?? null
+  }
+
+  const loop = async () => {
+    const v = video.current
+    if (!v || !stream.current) return
+    if (v.readyState >= 2 && v.videoWidth && !busy.current) {
+      try {
+        const text = await decodeFrame(v)
+        if (text && stream.current) {
+          const now = Date.now()
+          if (!(text === lastBad.current.text && now - lastBad.current.at < 2500)) {
+            await submitToken(text)
+            if (stream.current) lastBad.current = { text, at: now } // mã sai: không báo lặp liên tục
+          }
+        }
+      } catch { /* bỏ qua khung lỗi */ }
+    }
+    if (stream.current) timer.current = setTimeout(loop, 60)
+  }
+
   const start = async () => {
     setError(''); setResult(null)
     try {
-      const instance = new Html5Qrcode('reader')
-      scanner.current = instance
-      await instance.start({ facingMode: 'environment' }, { fps: 10, qrbox: { width: 250, height: 250 }, aspectRatio: 1 }, submitToken, () => {})
+      const BD = (window as unknown as { BarcodeDetector?: new (o: { formats: string[] }) => Detector }).BarcodeDetector
+      try { detector.current = BD ? new BD({ formats: ['qr_code'] }) : null } catch { detector.current = null }
+      const media = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } } })
+      stream.current = media
+      const v = video.current!
+      v.srcObject = media; v.setAttribute('playsinline', 'true'); v.muted = true
+      await v.play()
       setActive(true)
+      loop()
     } catch { setError('Không thể mở camera. Hãy cấp quyền camera cho ứng dụng rồi thử lại.'); await stop() }
   }
 
@@ -51,7 +97,7 @@ export default function Scanner({ onScanned }: { onScanned: () => void }) {
       <div className="center-heading"><span className="eyebrow">Điểm danh hôm nay</span><h1>Đưa mã QR vào khung</h1><p>Camera sẽ tự nhận diện và ghi nhận chỉ trong vài giây.</p></div>
       <div className="scanner-grid">
         <div className={`camera-card ${active ? 'active' : ''}`}>
-          <div id="reader" />
+          <div id="reader"><video ref={video} muted playsInline style={{ display: active ? 'block' : 'none' }} /></div>
           {!active && !result && <div className="camera-empty"><div className="scan-icon"><ScanCorners /></div><h2>Sẵn sàng quét</h2><p>Cho phép truy cập camera để bắt đầu</p><button className="primary" onClick={start}><Camera size={19} /> Mở camera</button></div>}
           {active && <button className="stop-camera" onClick={stop}>Dừng camera</button>}
           {result && <div className={`scan-result ${result.duplicate ? 'duplicate' : ''}`}>
